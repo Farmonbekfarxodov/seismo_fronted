@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "../api/client";
 import { useLanguage } from "../i18n/LanguageContext";
 import { formatParam } from "../utils/chemFormat";
@@ -10,6 +10,9 @@ import { formatParam } from "../utils/chemFormat";
  *   2) Excel faylni o'qib bazaga yozish               -> POST /upload/excel/
  *   3) Ma'lumotlarni geoseysmoga yuklash (transfer)   -> POST /upload/transfer/
  *   4) Magnitka ma'lumotlarini bazaga yuklash         -> POST /upload/magnitka/
+ *   5) SPM fayldan geoseysmoga yuklash                -> POST /upload/spm/...
+ *   6) alldata dagi xato qiymatni tuzatish            -> GET  /upload/correct/value/
+ *                                                        POST /upload/correct/
  *
  * Stansiya/quduq ro'yxatlari:
  *   1,3-bo'lim: GET /upload/stations-wells/  (STATIONS_AND_WELLS)
@@ -55,6 +58,7 @@ export default function DownloadBase() {
         <TransferSection stations={stationsWells.data} />
         <MagnitkaSection stations={magnitkaStations.data} />
         <SpmSection />
+        <CorrectionSection />
       </div>
     </div>
   );
@@ -470,6 +474,191 @@ function SpmSection() {
           ))}
         </div>
       )}
+    </form>
+  );
+}
+
+
+/* ============ 6) Bazadagi qiymatni tuzatish ============
+   Stansiya -> quduq -> parametr -> sana tanlanadi, alldata dagi joriy qiymat
+   avtomatik chiqadi, yangi qiymat yozilib "Tasdiqlash" bosilganda bazaga saqlanadi. */
+async function fetchCorrectionOptions() {
+  const { data } = await apiClient.get("/upload/correct/options/");
+  return data.data; // { stansiya: { skvajina: [{param, ssdi_id}] } }
+}
+
+function formatValue(v) {
+  if (v === null || v === undefined) return null;
+  // FLOAT ustundagi 3.299999952316284 kabi shovqinni yashirish
+  return String(Number(v.toPrecision(7)));
+}
+
+function CorrectionSection() {
+  const { t } = useLanguage();
+  const queryClient = useQueryClient();
+  const [station, setStation] = useState("");
+  const [well, setWell] = useState("");
+  const [param, setParam] = useState("");
+  const [date, setDate] = useState("");
+  const [selectedTime, setSelectedTime] = useState("");
+  const [newValue, setNewValue] = useState("");
+  const [result, setResult] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  const options = useQuery({
+    queryKey: ["correct-options"],
+    queryFn: fetchCorrectionOptions,
+    staleTime: 10 * 60 * 1000,
+  });
+  const tree = options.data || {};
+  const wells = station ? Object.keys(tree[station] || {}).sort() : [];
+  const params = station && well ? tree[station]?.[well] || [] : [];
+
+  const ready = Boolean(station && well && param && date);
+  const lookupKey = ["correct-value", station, well, param, date];
+  const current = useQuery({
+    queryKey: lookupKey,
+    enabled: ready,
+    retry: false,
+    queryFn: async () => {
+      const { data } = await apiClient.get("/upload/correct/value/", {
+        params: { station, well, param, date },
+      });
+      return data; // { ssdi_id, entries: [{datetime, value}] }
+    },
+  });
+
+  const entries = current.data?.entries || [];
+  // Bir kunda bir nechta o'lchov vaqti bo'lsa foydalanuvchi tanlaydi
+  const entry = entries.find((e) => e.datetime === selectedTime) || entries[0] || null;
+
+  function resetBelow(level) {
+    if (level <= 0) setWell("");
+    if (level <= 1) setParam("");
+    setSelectedTime("");
+    setNewValue("");
+    setResult(null);
+  }
+
+  async function submit(e) {
+    e.preventDefault();
+    const num = Number(String(newValue).replace(",", "."));
+    if (newValue.trim() === "" || !Number.isFinite(num)) {
+      setResult({ success: false, message: t("Yangi qiymat son bo'lishi kerak!") });
+      return;
+    }
+    setSaving(true);
+    setResult(null);
+    try {
+      const { data } = await apiClient.post("/upload/correct/", {
+        station, well, param, date,
+        datetime: entry?.datetime || null,
+        old_value: entry ? entry.value : null,
+        new_value: num,
+      });
+      setResult(data);
+      setNewValue("");
+      setSelectedTime(data.datetime || "");
+      await queryClient.invalidateQueries({ queryKey: lookupKey });
+    } catch (err) {
+      setResult({ success: false, message: err.response?.data?.message || t("Xatolik yuz berdi") });
+      // 409 bo'lsa bazadagi yangi qiymatni ko'rsatamiz
+      if (err.response?.status === 409) queryClient.invalidateQueries({ queryKey: lookupKey });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const lookupError = current.isError
+    ? current.error?.response?.data?.message || t("Xatolik yuz berdi")
+    : null;
+
+  return (
+    <form onSubmit={submit} className="card space-y-3 border-red-300 lg:col-span-2">
+      <h2 className="text-lg">{t("6) Bazadagi qiymatni tuzatish")}</h2>
+      <p className="text-sm text-muted">
+        {t("alldata jadvalidagi xato qiymatni almashtirish: stansiya, quduq, parametr va sanani tanlang — joriy qiymat avtomatik chiqadi. Yangi qiymatni yozib \"Tasdiqlash\"ni bosing.")}
+      </p>
+
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div>
+          <label className="label">{t("Stansiyani tanlang:")}</label>
+          <select className="input-field" value={station}
+            onChange={(e) => { setStation(e.target.value); resetBelow(0); }}>
+            <option value="">{options.isLoading ? t("Yuklanmoqda...") : "—"}</option>
+            {Object.keys(tree).sort().map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="label">{t("Quduqni tanlang:")}</label>
+          <select className="input-field" value={well} disabled={!station}
+            onChange={(e) => { setWell(e.target.value); resetBelow(1); }}>
+            <option value="">—</option>
+            {wells.map((w) => <option key={w} value={w}>{w}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="label">{t("Parametrni tanlang:")}</label>
+          <select className="input-field" value={param} disabled={!well}
+            onChange={(e) => { setParam(e.target.value); resetBelow(2); }}>
+            <option value="">—</option>
+            {params.map((p) => (
+              <option key={p.ssdi_id} value={p.param}>{formatParam(p.param)}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="label">{t("Sana:")}</label>
+          <input type="date" min="1960-01-01" max="2100-12-31" className="input-field"
+            value={date} onChange={(e) => { setDate(e.target.value); resetBelow(3); }} />
+        </div>
+      </div>
+
+      {options.isError && (
+        <p className="text-sm text-danger">{t("Stansiyalar ro'yxatini yuklab bo'lmadi.")}</p>
+      )}
+
+      {ready && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+          <div>
+            <label className="label">{t("Bazadagi joriy qiymat:")}</label>
+            {entries.length > 1 && (
+              <select className="input-field mb-2" value={entry?.datetime || ""}
+                onChange={(e) => { setSelectedTime(e.target.value); setResult(null); }}>
+                {entries.map((en) => (
+                  <option key={en.datetime} value={en.datetime}>
+                    {en.datetime.slice(11, 16)} — {formatValue(en.value) ?? t("bo'sh")}
+                  </option>
+                ))}
+              </select>
+            )}
+            <div className="input-field bg-gray-50 font-mono">
+              {current.isFetching
+                ? t("Yuklanmoqda...")
+                : lookupError
+                  ? <span className="text-danger">{lookupError}</span>
+                  : entry
+                    ? (formatValue(entry.value) ?? <span className="text-muted">{t("bo'sh")}</span>)
+                    : <span className="text-muted">{t("Bu sanada yozuv yo'q (yangi qator qo'shiladi)")}</span>}
+            </div>
+          </div>
+          <div>
+            <label className="label">{t("Yangi qiymat:")}</label>
+            <input type="text" inputMode="decimal" className="input-field font-mono"
+              placeholder="0.00" value={newValue} disabled={current.isFetching || !!lookupError}
+              onChange={(e) => { setNewValue(e.target.value); setResult(null); }} />
+          </div>
+          <button type="submit"
+            disabled={saving || current.isFetching || !!lookupError || newValue.trim() === ""}
+            className="w-full rounded-md bg-red-600 hover:bg-red-700 text-white font-medium py-2 transition-colors disabled:opacity-50">
+            {saving ? t("Saqlanmoqda...") : t("Tasdiqlash")}
+          </button>
+        </div>
+      )}
+
+      <Msg result={result} />
     </form>
   );
 }

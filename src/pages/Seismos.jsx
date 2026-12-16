@@ -385,6 +385,9 @@ const BASE_COLORS = [
   "#4169E1", "#DC143C", "#7FFF00", "#FF8C00", "#9370DB",
 ];
 
+// Zilzila halqalari rangi (skvajina ranglaridan ajralib turishi uchun)
+const EQ_RING_COLOR = "#B91C1C";
+
 function hexToRgba(hex, a) {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
@@ -460,6 +463,12 @@ const ResultsMap = memo(function ResultsMap({ options, result, layers, filterMod
     return map;
   }, [allWells]);
 
+  // Zilzila halqalari: faqat zilzilaga bosilganda chiqadi. Yana bosilsa
+  // yopiladi, boshqasiga bosilsa o'shanga o'tadi.
+  const [activeEqKey, setActiveEqKey] = useState(null);
+  const eqKey = (eq) => `${eq.datetime}|${eq.lat}|${eq.lon}`;
+  const activeEq = earthquakes.find((eq) => eqKey(eq) === activeEqKey) || null;
+
   // Halqalar ko'rinishi: tanlangan -> boshida yoqiq, tanlanmagan -> o'chiq.
   // Markerga bosilganda o'zgaradi (eski xaritadagi click-toggle).
   const [ringOverrides, setRingOverrides] = useState({});
@@ -509,10 +518,15 @@ const ResultsMap = memo(function ResultsMap({ options, result, layers, filterMod
 
   function ringsFor(w, color) {
     if (!ringsOn(w)) return null;
+    return ringCircles(w.name, [w.lat, w.lon], color);
+  }
+
+  // Skvajina va zilzila halqalari uchun umumiy chizish (bir xil masshtab)
+  function ringCircles(keyPrefix, center, color) {
     return RING_MS.map((M) => {
       const rKm = Math.pow(10, M / MLGR_VAL);
       return (
-        <Circle key={`${w.name}-M${M}`} center={[w.lat, w.lon]}
+        <Circle key={`${keyPrefix}-M${M}`} center={center}
           radius={rKm * 1000}
           pathOptions={{ color: hexToRgba(color, 0.9), weight: 2, fill: false, opacity: 0.7 }}>
           <LTooltip>{t("M={m}, R={r} km (M/lgR={mlgr})", { m: M, r: rKm.toFixed(1), mlgr: MLGR_VAL })}</LTooltip>
@@ -631,7 +645,14 @@ const ResultsMap = memo(function ResultsMap({ options, result, layers, filterMod
               <CircleMarker key={i} center={[eq.lat, eq.lon]}
                 radius={Math.max(st.radius, 6)}
                 pane="eqPane"
-                pathOptions={{ color: "#111", fillColor: st.color, fillOpacity: 0.85, weight: 1.5 }}>
+                pathOptions={{
+                  color: eqKey(eq) === activeEqKey ? EQ_RING_COLOR : "#111",
+                  fillColor: st.color, fillOpacity: 0.85,
+                  weight: eqKey(eq) === activeEqKey ? 3 : 1.5,
+                }}
+                eventHandlers={{
+                  click: () => setActiveEqKey((k) => (k === eqKey(eq) ? null : eqKey(eq))),
+                }}>
                 <LTooltip>
                   <div>
                     <b>{t("Zilzila")}</b><br />
@@ -646,6 +667,8 @@ const ResultsMap = memo(function ResultsMap({ options, result, layers, filterMod
               </CircleMarker>
             );
           })}
+          {/* Bosilgan zilzila atrofidagi halqalar (skvajina halqalari bilan bir xil) */}
+          {activeEq && ringCircles(`eq-${activeEqKey}`, [activeEq.lat, activeEq.lon], EQ_RING_COLOR)}
         </>
 
         {/* Skvajinalar — DOIMIY qatlam: qatlam boshqaruvi ro'yxatidan olib

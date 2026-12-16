@@ -156,6 +156,17 @@ export const ru = {
   "Yuklanmoqda... (fayllar soniga qarab vaqt oladi)": "Загрузка... (время зависит от количества файлов)",
   "Geoseysmoga yozish": "Записать в geoseysmo",
   "{name}: {count} ta yangilandi": "{name}: обновлено {count}",
+  "6) Bazadagi qiymatni tuzatish": "6) Исправление значения в базе",
+  "alldata jadvalidagi xato qiymatni almashtirish: stansiya, quduq, parametr va sanani tanlang — joriy qiymat avtomatik chiqadi. Yangi qiymatni yozib \"Tasdiqlash\"ni bosing.":
+    "Замена ошибочного значения в таблице alldata: выберите станцию, скважину, параметр и дату — текущее значение появится автоматически. Введите новое значение и нажмите «Подтвердить».",
+  "Parametrni tanlang:": "Выберите параметр:",
+  "Stansiyalar ro'yxatini yuklab bo'lmadi.": "Не удалось загрузить список станций.",
+  "Bazadagi joriy qiymat:": "Текущее значение в базе:",
+  "bo'sh": "пусто",
+  "Bu sanada yozuv yo'q (yangi qator qo'shiladi)": "На эту дату записи нет (будет добавлена новая строка)",
+  "Yangi qiymat:": "Новое значение:",
+  "Yangi qiymat son bo'lishi kerak!": "Новое значение должно быть числом!",
+  "Tasdiqlash": "Подтвердить",
 
   // ===== Informativlik.jsx =====
   "Informativlik tahlili": "Анализ информативности",
@@ -524,6 +535,17 @@ export const en = {
   "Yuklanmoqda... (fayllar soniga qarab vaqt oladi)": "Loading... (time depends on the number of files)",
   "Geoseysmoga yozish": "Write to geoseysmo",
   "{name}: {count} ta yangilandi": "{name}: {count} updated",
+  "6) Bazadagi qiymatni tuzatish": "6) Correct a value in the database",
+  "alldata jadvalidagi xato qiymatni almashtirish: stansiya, quduq, parametr va sanani tanlang — joriy qiymat avtomatik chiqadi. Yangi qiymatni yozib \"Tasdiqlash\"ni bosing.":
+    "Replace a wrong value in the alldata table: choose the station, well, parameter and date — the current value appears automatically. Enter the new value and press \"Confirm\".",
+  "Parametrni tanlang:": "Select a parameter:",
+  "Stansiyalar ro'yxatini yuklab bo'lmadi.": "Could not load the station list.",
+  "Bazadagi joriy qiymat:": "Current value in the database:",
+  "bo'sh": "empty",
+  "Bu sanada yozuv yo'q (yangi qator qo'shiladi)": "No record on this date (a new row will be added)",
+  "Yangi qiymat:": "New value:",
+  "Yangi qiymat son bo'lishi kerak!": "The new value must be a number!",
+  "Tasdiqlash": "Confirm",
 
   // ===== Informativlik.jsx =====
   "Informativlik tahlili": "Informativeness analysis",
