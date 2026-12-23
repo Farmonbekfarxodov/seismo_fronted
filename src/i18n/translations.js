@@ -201,6 +201,8 @@ export const ru = {
   "— anomaliya tomonidan \"tutilgan\" zilzila ·": "— землетрясение, «пойманное» аномалией ·",
   "Kulrang": "Серый",
   "— tutilmagan": "— не пойманное",
+  "Qizil fon": "Красный фон",
+  "— anomaliya": "— аномалия",
 
   // ===== EpochAnalysis.jsx =====
   "Boshlang'ich ma'lumotlarni yuklab bo'lmadi. Backend ishga tushirilganini tekshiring.":
@@ -580,6 +582,8 @@ export const en = {
   "— anomaliya tomonidan \"tutilgan\" zilzila ·": "— earthquake \"captured\" by the anomaly ·",
   "Kulrang": "Gray",
   "— tutilmagan": "— not captured",
+  "Qizil fon": "Red shading",
+  "— anomaliya": "— anomaly",
 
   // ===== EpochAnalysis.jsx =====
   "Boshlang'ich ma'lumotlarni yuklab bo'lmadi. Backend ishga tushirilganini tekshiring.":

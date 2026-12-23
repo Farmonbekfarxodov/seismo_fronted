@@ -261,6 +261,15 @@ function InfChart({ series }) {
     const shapes = [], annotations = [];
     const first = series.dates[0];
     const last = series.dates[series.dates.length - 1];
+    // Hisobda topilgan anomaliya intervallari (och qizil fon)
+    for (const a of series.anomalies || []) {
+      shapes.push({
+        type: "rect", xref: "x", yref: "paper", x0: a.start, x1: a.end, y0: 0, y1: 1,
+        // line kengligi 1px: qisqa anomaliya ham butun davr ko'rinishida ko'rinadi
+        fillcolor: "#dc3545", opacity: 0.3, line: { color: "#dc3545", width: 1 }, layer: "below",
+      });
+    }
+    // Backend faqat kuzatuv davridagi (n ga kirgan) zilzilalarni yuboradi
     for (const eq of series.earthquakes) {
       if (eq.date < first || eq.date > last) continue;
       const color = eq.captured ? "#0d6efd" : "#adb5bd";
@@ -277,7 +286,21 @@ function InfChart({ series }) {
     return { shapes, annotations };
   }, [series]);
 
-  const xr = [series.dates[0], series.dates[series.dates.length - 1]];
+  // Har segment uchun hisobda ishlatilgan chegaralar: zinapoya chiziq,
+  // segmentlar orasida null — chiziq uziladi
+  const k = series.std_factor;
+  const kLabel = k === 1 ? "σ" : `${k}σ`;
+  const step = (field) => {
+    const x = [], y = [];
+    for (const seg of series.segments || []) {
+      x.push(seg.start, seg.end, null);
+      y.push(seg[field], seg[field], null);
+    }
+    return { x, y };
+  };
+  const meanLine = step("mean");
+  const upperLine = step("upper");
+  const lowerLine = step("lower");
   const capturedCount = series.earthquakes.filter((e) => e.captured).length;
 
   const data = [
@@ -286,13 +309,11 @@ function InfChart({ series }) {
       name: formatParam(series.param), line: { color: "#198754", width: 1.3 },
       hovertemplate: `%{x}<br>${t("Qiymat")}: %{y}<extra></extra>`,
     },
-    { x: xr, y: [series.mean, series.mean], type: "scatter", mode: "lines",
+    { ...meanLine, type: "scatter", mode: "lines",
       name: t("O'rtacha"), line: { color: "#6c757d", dash: "dash", width: 1 }, hoverinfo: "skip" },
-    { x: xr, y: [series.mean + series.sigma, series.mean + series.sigma],
-      type: "scatter", mode: "lines", name: "+σ",
+    { ...upperLine, type: "scatter", mode: "lines", name: `+${kLabel}`,
       line: { color: "#fd7e14", dash: "dot", width: 1 }, hoverinfo: "skip" },
-    { x: xr, y: [series.mean - series.sigma, series.mean - series.sigma],
-      type: "scatter", mode: "lines", name: "−σ",
+    { ...lowerLine, type: "scatter", mode: "lines", name: `−${kLabel}`,
       line: { color: "#fd7e14", dash: "dot", width: 1 }, hoverinfo: "skip" },
   ];
 
@@ -329,6 +350,7 @@ function InfChart({ series }) {
       <p className="text-xs text-muted mt-1">
         <span className="text-teal">{t("Ko'k chiziq")}</span> {t("— anomaliya tomonidan \"tutilgan\" zilzila ·")}{" "}
         <span style={{ color: "#adb5bd" }}>{t("Kulrang")}</span> {t("— tutilmagan")}
+        {" · "}<span style={{ color: "#dc3545" }}>{t("Qizil fon")}</span> {t("— anomaliya")}
       </p>
     </div>
   );
