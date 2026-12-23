@@ -68,6 +68,7 @@ yoziladi (namuna: `.env.example`).
 | Login | `/login` | `POST /api/token/`, `/api/token/refresh/` |
 | Bosh sahifa | `/` | — |
 | GGS tahlili | `/seismos` | `GET /seismos/api/options/`, `/api/layers/`, `/api/well-info/`, `POST /seismos/api/series/` |
+| Quduq grafiklari | `/well-charts` | `GET /seismos/api/options/`, `/seismos/api/well-series/` |
 | Zilzila tahlili | `/epoch` | `GET /seismos/api/options/`, `POST /seismos/api/epoch-analysis/` |
 | Magnitka | `/magnitka` | `GET /magnitka/api/stations/`, `/api/measurements/`, `/api/earthquakes/` |
 | Anomaliya | `/anomaly` | `GET /anomaly/api/options/`, `/anomaly/history/`, `/seismos/api/layers/`, `/seismos/api/well-info/`, `POST /anomaly/api/analyze/` |

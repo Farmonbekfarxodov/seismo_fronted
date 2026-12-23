@@ -3,6 +3,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 
 const MODULES = [
   { to: "/seismos", title: "GGS tahlili", desc: "Quduq tanlash, xarita va sigma-tahlil grafiklari" },
+  { to: "/well-charts", title: "Quduq grafiklari", desc: "Bitta skvajinaning gaz, suv kimyosi va fizik parametrlari" },
   { to: "/epoch", title: "Zilzila tahlili", desc: "Har bir zilzila atrofidagi oyna bo'yicha grafiklar va sigma chiziqlari" },
   { to: "/magnitka", title: "Magnitka", desc: "O'lchov dinamikasi va grafiklar" },
   { to: "/anomaly", title: "Anomaliya", desc: "Sigma-tahlil, xarita va tarix" },

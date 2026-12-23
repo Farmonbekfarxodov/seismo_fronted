@@ -42,6 +42,7 @@ export default function Layout() {
             <NavLink to="/" className="text-xl font-bold text-teal">Seismo.uz</NavLink>
             {[
               { to: "/", label: t("Umumiy"), end: true },
+              { to: "/well-charts", label: t("Quduq grafiklari") },
               { to: "/magnitka", label: t("Magnitka") },
               { to: "/anomaly", label: t("Anomaliya") },
               { to: "/informativlik", label: t("Informativlik") },

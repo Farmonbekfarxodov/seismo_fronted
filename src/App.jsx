@@ -17,6 +17,7 @@ const Informativlik = lazy(() => import("./pages/Informativlik"));
 const Catalog = lazy(() => import("./pages/Catalog"));
 const DownloadBase = lazy(() => import("./pages/DownloadBase"));
 const EpochAnalysis = lazy(() => import("./pages/EpochAnalysis"));
+const WellCharts = lazy(() => import("./pages/WellCharts"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -45,6 +46,7 @@ export default function App() {
                 <Route element={<Layout />}>
                   <Route path="/" element={<Dashboard />} />
                   <Route path="/seismos" element={<Seismos />} />
+                  <Route path="/well-charts" element={<WellCharts />} />
                   <Route path="/epoch" element={<EpochAnalysis />} />
                   <Route path="/magnitka" element={<Magnitka />} />
                   <Route path="/anomaly" element={<Anomaly />} />
