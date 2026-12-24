@@ -41,7 +41,7 @@ export function formatParam(code) {
 const PARAM_UNITS = {
   He: "%", H2: "%", O2: "%", N2: "%", CH4: "%", CO2: "%", C2H6: "%",
   pH: "-lg(H+)", Eh: "mV", HCO3: "mg/l", Cl2: "mg/l",
-  T0: "°C", F: "F⁻", Q: "l/sek", P: "Pa", EOCC: "m",
+  T0: "°C", F: "F⁻", Q: "l/sek", P: "Pa", YOSS: "m",
 };
 
 // paramUnit("He") -> "%"; noma'lum kod uchun "" qaytaradi.
