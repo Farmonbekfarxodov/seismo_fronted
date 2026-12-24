@@ -12,7 +12,7 @@
 // Kod ichidagi HAR BIR raqam — hozirgi barcha parametr kodlarida (H2, O2,
 // N2, CH4, CO2, C2H6, HCO3, Cl2, T0) — aynan shu ma'noda (atom soni yoki
 // shunga o'xshash indeks) ishlatiladi, shuning uchun oddiy global
-// almashtirish xavfsiz: harflarga tegilmaydi (pH, Eh, Q, P, F, He, EOCC
+// almashtirish xavfsiz: harflarga tegilmaydi (pH, Eh, Q, P, F, He
 // o'zgarishsiz qoladi, chunki ularda raqam yo'q).
 
 const SUBSCRIPT_DIGITS = {
@@ -32,6 +32,8 @@ const SUBSCRIPT_DIGITS = {
 export function formatParam(code) {
   if (code == null) return code;
   if (code === "T0") return "T";
+  // EOCC — backend/bazadagi kod; ekranda "YOSS" (yer osti suv sathi) deb chiqadi.
+  if (code === "EOCC") return "YOSS";
   return String(code).replace(/[0-9]/g, (d) => SUBSCRIPT_DIGITS[d] ?? d);
 }
 
@@ -41,7 +43,7 @@ export function formatParam(code) {
 const PARAM_UNITS = {
   He: "%", H2: "%", O2: "%", N2: "%", CH4: "%", CO2: "%", C2H6: "%",
   pH: "-lg(H+)", Eh: "mV", HCO3: "mg/l", Cl2: "mg/l",
-  T0: "°C", F: "F⁻", Q: "l/sek", P: "Pa", YOSS: "m",
+  T0: "°C", F: "F⁻", Q: "l/sek", P: "Pa", EOCC: "m",
 };
 
 // paramUnit("He") -> "%"; noma'lum kod uchun "" qaytaradi.
