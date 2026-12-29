@@ -12,6 +12,7 @@ import { apiClient } from "../api/client";
 import LazyRender from "../components/LazyRender";
 import { useLanguage } from "../i18n/LanguageContext";
 import { formatParam, paramAxisLabel, wellLabel } from "../utils/chemFormat";
+import { monthAxis } from "../utils/plotLocale";
 
 const Plot = createPlotlyComponent(Plotly);
 
@@ -880,7 +881,7 @@ function WellInfoPopup({ well, color, canHaveRings, ringsOn, onToggleRings }) {
    ustunlar sifatida; PNG yuklash tugmasi; yillik sigma segmentlari.
    ============================================================ */
 function SeriesChart({ series }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const chartId = `chart-${series.key}-${series.param}`.replace(/[^a-zA-Z0-9-]/g, "_");
 
   const data = useMemo(() => {
@@ -1050,9 +1051,12 @@ function SeriesChart({ series }) {
           onClick={handlePlotClick}
           layout={{
             title: { text: `${wellLabel(series.key)} - ${formatParam(series.param)}`, font: { size: 17 } },
+            // Zilzila belgisi bosilganda kattalashtirilgan holat saqlanadi;
+            // yangi davr tahlil qilinganda esa boshlang'ich ko'rinishga qaytadi.
+            uirevision: `${series.dates?.[0]}|${series.dates?.[series.dates.length - 1]}`,
             height: 420 + eqExtraTop,
             margin: { l: 60, r: 60, t: 45 + eqExtraTop, b: 40 },
-            xaxis: { gridcolor: "#DEE2E6" },
+            xaxis: { gridcolor: "#DEE2E6", ...monthAxis() },
             yaxis: { title: { text: paramAxisLabel(series.param) }, gridcolor: "#DEE2E6", automargin: true },
             yaxis2: {
               title: { text: t("Magnituda (Mb)") },
@@ -1073,7 +1077,7 @@ function SeriesChart({ series }) {
               }
             }
           }}
-          config={{ responsive: true, displaylogo: false, modeBarButtonsToRemove: ["lasso2d", "select2d"] }}
+          config={{ locale: lang, responsive: true, displaylogo: false, modeBarButtonsToRemove: ["lasso2d", "select2d"] }}
           style={{ width: "100%" }}
           useResizeHandler
         />
