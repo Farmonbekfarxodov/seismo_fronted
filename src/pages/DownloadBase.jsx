@@ -411,8 +411,7 @@ function SpmSection() {
   const { t } = useLanguage();
   const [mode, setMode] = useState("files");
   const [files, setFiles] = useState([]);
-  const [folder, setFolder] = useState("");
-  const [deleteAfter, setDeleteAfter] = useState(false);
+  const [archiveAfter, setArchiveAfter] = useState(false);
   const [result, setResult] = useState(null);
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -446,13 +445,8 @@ function SpmSection() {
           headers: { "Content-Type": "multipart/form-data" },
         }));
       } else {
-        if (!folder.trim()) {
-          setResult({ success: false, message: t("Papka yo'lini kiriting!") });
-          return;
-        }
         ({ data } = await apiClient.post("/upload/spm/folder/", {
-          folder_path: folder.trim(),
-          delete_after: deleteAfter,
+          archive_after: archiveAfter,
         }));
       }
       setResult({ success: data.success, message: data.message });
@@ -503,16 +497,13 @@ function SpmSection() {
         </div>
       ) : (
         <>
-          <div>
-            <label className="label">{t("Serverdagi papka yo'li:")}</label>
-            <input className="input-field" placeholder="/home/user/spm_fayllar"
-              value={folder} onChange={(e) => setFolder(e.target.value)} />
-          </div>
+          <p className="text-sm text-muted">
+            {t("Fayllar server sozlamasida (SPM_FOLDER) belgilangan papkadan o'qiladi.")}
+          </p>
           <label className="flex items-center gap-2 text-sm cursor-pointer">
-            <input type="checkbox" className="accent-teal" checked={deleteAfter}
-              onChange={(e) => setDeleteAfter(e.target.checked)} />
-            {t("O'qilgandan keyin fayllar papkadan o'chirilsin")}
-            <span className="text-xs text-muted">{t("(desktop dastur xatti-harakati)")}</span>
+            <input type="checkbox" className="accent-teal" checked={archiveAfter}
+              onChange={(e) => setArchiveAfter(e.target.checked)} />
+            {t("O'qilgandan keyin fayllar arxiv papkasiga ko'chirilsin")}
           </label>
         </>
       )}

@@ -142,7 +142,6 @@ export const ru = {
   "Kamida bitta fayl tanlang!": "Выберите хотя бы один файл!",
   "Fayl nomi 'Gidrogeoseysmologiya' bilan boshlanib .xlsx bo'lishi shart:":
     "Имя файла должно начинаться с 'Gidrogeoseysmologiya' и быть в формате .xlsx:",
-  "Papka yo'lini kiriting!": "Введите путь к папке!",
   "5) SPM fayldan geoseysmoga yuklash": "5) Загрузка из SPM-файла в geoseysmo",
   "Gidrogeoseysmologiya-*.xlsx fayllardagi o'lchovlar geoseysmo bazasiga (3-bo'lim bilan bir xil server) yoziladi. Har parametr uchun oxirgi to'ldirilgan sanadan keyingi, bo'sh bo'lmagan qiymatlar qo'shiladi. 0 \"ma'lumot yo'q\" deb olinadi va yozilmaydi.":
     "Измерения из файлов Gidrogeoseysmologiya-*.xlsx записываются в базу geoseysmo (тот же сервер, что и в разделе 3). Для каждого параметра добавляются все непустые значения после последней заполненной даты. 0 считается отсутствием данных и не записывается.",
@@ -150,9 +149,9 @@ export const ru = {
   "Serverdagi papkadan": "Из папки на сервере",
   "Excel fayllar (bir nechtasini tanlash mumkin):": "Excel-файлы (можно выбрать несколько):",
   "{count} ta fayl tanlandi": "Выбрано файлов: {count}",
-  "Serverdagi papka yo'li:": "Путь к папке на сервере:",
-  "O'qilgandan keyin fayllar papkadan o'chirilsin": "Удалять файлы из папки после чтения",
-  "(desktop dastur xatti-harakati)": "(поведение как в десктоп-программе)",
+  "Fayllar server sozlamasida (SPM_FOLDER) belgilangan papkadan o'qiladi.":
+    "Файлы читаются из папки, заданной в настройках сервера (SPM_FOLDER).",
+  "O'qilgandan keyin fayllar arxiv papkasiga ko'chirilsin": "Перемещать файлы в папку arxiv после чтения",
   "Yuklanmoqda... (fayllar soniga qarab vaqt oladi)": "Загрузка... (время зависит от количества файлов)",
   "Geoseysmoga yozish": "Записать в geoseysmo",
   "{name}: {count} ta yangilandi": "{name}: обновлено {count}",
@@ -546,7 +545,6 @@ export const en = {
   "Kamida bitta fayl tanlang!": "Select at least one file!",
   "Fayl nomi 'Gidrogeoseysmologiya' bilan boshlanib .xlsx bo'lishi shart:":
     "The file name must start with 'Gidrogeoseysmologiya' and be .xlsx:",
-  "Papka yo'lini kiriting!": "Enter the folder path!",
   "5) SPM fayldan geoseysmoga yuklash": "5) Upload from an SPM file to geoseysmo",
   "Gidrogeoseysmologiya-*.xlsx fayllardagi o'lchovlar geoseysmo bazasiga (3-bo'lim bilan bir xil server) yoziladi. Har parametr uchun oxirgi to'ldirilgan sanadan keyingi, bo'sh bo'lmagan qiymatlar qo'shiladi. 0 \"ma'lumot yo'q\" deb olinadi va yozilmaydi.":
     "Measurements from Gidrogeoseysmologiya-*.xlsx files are written to the geoseysmo database (the same server as in section 3). For each parameter, non-empty values after the last filled date are added. 0 is treated as no data and is not written.",
@@ -554,9 +552,9 @@ export const en = {
   "Serverdagi papkadan": "From a folder on the server",
   "Excel fayllar (bir nechtasini tanlash mumkin):": "Excel files (you can select several):",
   "{count} ta fayl tanlandi": "{count} files selected",
-  "Serverdagi papka yo'li:": "Folder path on the server:",
-  "O'qilgandan keyin fayllar papkadan o'chirilsin": "Delete files from the folder after reading",
-  "(desktop dastur xatti-harakati)": "(same behavior as the desktop app)",
+  "Fayllar server sozlamasida (SPM_FOLDER) belgilangan papkadan o'qiladi.":
+    "Files are read from the folder set in the server settings (SPM_FOLDER).",
+  "O'qilgandan keyin fayllar arxiv papkasiga ko'chirilsin": "Move files to the arxiv folder after reading",
   "Yuklanmoqda... (fayllar soniga qarab vaqt oladi)": "Loading... (time depends on the number of files)",
   "Geoseysmoga yozish": "Write to geoseysmo",
   "{name}: {count} ta yangilandi": "{name}: {count} updated",
