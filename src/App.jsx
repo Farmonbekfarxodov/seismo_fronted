@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LanguageProvider, useLanguage } from "./i18n/LanguageContext";
 import Layout from "./components/Layout";
@@ -36,7 +36,9 @@ export default function App() {
     // useLanguage() bilan joriy til va t() funksiyasiga murojaat qiladi
     <LanguageProvider>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
+        {/* useTransitions={false}: og'ir sahifa yuklanguncha "Sahifa yuklanmoqda..." ko'rinadi,
+            aks holda bosilgandan keyin eski sahifa qotib turadi */}
+        <BrowserRouter useTransitions={false}>
           <ErrorBoundary>
           <Suspense fallback={<PageLoader />}>
             <Routes>

@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router";
 import { useAuthStore } from "../store/authStore";
 import { useLanguage } from "../i18n/LanguageContext";
 

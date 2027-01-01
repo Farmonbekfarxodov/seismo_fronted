@@ -11,7 +11,7 @@ export default defineConfig({
         manualChunks: {
           plotly: ["plotly.js-dist-min", "react-plotly.js"],
           leaflet: ["leaflet", "react-leaflet"],
-          vendor: ["react", "react-dom", "react-router-dom", "@tanstack/react-query", "axios", "zustand"],
+          vendor: ["react", "react-dom", "react-router", "@tanstack/react-query", "axios", "zustand"],
         },
       },
     },
