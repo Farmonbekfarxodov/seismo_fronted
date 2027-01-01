@@ -58,7 +58,7 @@ export default function Login() {
             )}
           </div>
 
-          {error && <p className="text-danger text-sm">{error}</p>}
+          {error && <p className="text-danger text-sm">{t(error)}</p>}
 
           <button
             type="submit"
@@ -68,10 +68,6 @@ export default function Login() {
             {isLoading ? t("Tekshirilmoqda...") : t("Kirish")}
           </button>
         </form>
-
-        <p className="text-xs text-muted text-center mt-4 font-mono">
-          POST /api/token/ &mdash; SimpleJWT (app_users)
-        </p>
       </div>
     </div>
   );

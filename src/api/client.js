@@ -53,7 +53,12 @@ apiClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status !== 401 || originalRequest._retry) {
+    // Login so'rovidagi 401 — parol xato degani, eskirgan token emas
+    if (
+      error.response?.status !== 401 ||
+      originalRequest._retry ||
+      originalRequest.url === "/api/token/"
+    ) {
       return Promise.reject(error);
     }
 

@@ -16,9 +16,10 @@ export const useAuthStore = create((set) => ({
       return true;
     } catch (err) {
       const message =
-        err.response?.status === 401
-          ? "Login yoki parol noto'g'ri"
-          : "Tizimga kirishda xatolik yuz berdi";
+        {
+          401: "Login yoki parol noto'g'ri",
+          429: "Juda ko'p xato urinish. 5 daqiqadan keyin qayta urinib ko'ring.",
+        }[err.response?.status] ?? "Tizimga kirishda xatolik yuz berdi";
       set({ isLoading: false, error: message });
       return false;
     }

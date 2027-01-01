@@ -224,6 +224,17 @@ export default function Magnitka() {
             <p className="text-sm text-muted">{t("Ma'lumot yuklanmoqda...")}</p>
           )}
 
+          {measurementsQuery.isError && !measurementsQuery.isFetching && (
+            <p className="text-sm text-danger mb-2">
+              {t("O'lchovlarni yuklab bo'lmadi. Keyinroq qayta urinib ko'ring.")}
+            </p>
+          )}
+          {showMag && earthquakesQuery.isError && !earthquakesQuery.isFetching && (
+            <p className="text-sm text-danger mb-2">
+              {t("Zilzilalarni yuklab bo'lmadi. Keyinroq qayta urinib ko'ring.")}
+            </p>
+          )}
+
           {showMag && totalRelevantEq > 0 && (
             <p className="text-sm text-muted mb-2">
               {t("🌋 Magnitudalar ko'rsatilmoqda (≥ M{mag}, M/lgR≥2.5, {count} ta zilzila)", {

@@ -1,18 +1,18 @@
 import { Component } from "react";
-import { ru } from "../i18n/translations";
+import { en, ru } from "../i18n/translations";
 
 // Klass komponent bo'lgani uchun useLanguage() hook ishlatib bo'lmaydi —
 // tilni to'g'ridan-to'g'ri localStorage'dan o'qiymiz (LanguageContext
 // bilan bir xil kalit, STORAGE_KEY = "seismo_lang")
-function readLang() {
+function readDict() {
   try {
-    return localStorage.getItem("seismo_lang") === "ru" ? "ru" : "uz";
+    return { ru, en }[localStorage.getItem("seismo_lang")];
   } catch {
-    return "uz";
+    return undefined;
   }
 }
 function tt(uzText) {
-  return readLang() === "ru" ? (ru[uzText] ?? uzText) : uzText;
+  return readDict()?.[uzText] ?? uzText;
 }
 
 /**

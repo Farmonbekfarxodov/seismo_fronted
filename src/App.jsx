@@ -5,6 +5,7 @@ import { LanguageProvider, useLanguage } from "./i18n/LanguageContext";
 import Layout from "./components/Layout";
 import ErrorBoundary from "./components/ErrorBoundary";
 import ProtectedRoute from "./components/ProtectedRoute";
+import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 
@@ -51,6 +52,7 @@ export default function App() {
                   <Route path="/informativlik" element={<Informativlik />} />
                   <Route path="/catalog" element={<Catalog />} />
                   <Route path="/download-base" element={<DownloadBase />} />
+                  <Route path="*" element={<NotFound />} />
                 </Route>
               </Route>
             </Routes>

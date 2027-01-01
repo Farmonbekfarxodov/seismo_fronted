@@ -144,8 +144,8 @@ export const ru = {
     "Имя файла должно начинаться с 'Gidrogeoseysmologiya' и быть в формате .xlsx:",
   "Papka yo'lini kiriting!": "Введите путь к папке!",
   "5) SPM fayldan geoseysmoga yuklash": "5) Загрузка из SPM-файла в geoseysmo",
-  "Gidrogeoseysmologiya-*.xlsx fayllardagi o'lchovlar geoseysmo bazasiga (3-bo'lim bilan bir xil server) yoziladi. Har parametr uchun oxirgi to'ldirilgan sanadan keyingi, bo'sh bo'lmagan qiymatlar qo'shiladi — 0 ham amaldagi o'lchov sifatida saqlanadi.":
-    "Измерения из файлов Gidrogeoseysmologiya-*.xlsx записываются в базу geoseysmo (тот же сервер, что и в разделе 3). Для каждого параметра добавляются все непустые значения после последней заполненной даты — 0 тоже сохраняется как реальное измерение.",
+  "Gidrogeoseysmologiya-*.xlsx fayllardagi o'lchovlar geoseysmo bazasiga (3-bo'lim bilan bir xil server) yoziladi. Har parametr uchun oxirgi to'ldirilgan sanadan keyingi, bo'sh bo'lmagan qiymatlar qo'shiladi. 0 \"ma'lumot yo'q\" deb olinadi va yozilmaydi.":
+    "Измерения из файлов Gidrogeoseysmologiya-*.xlsx записываются в базу geoseysmo (тот же сервер, что и в разделе 3). Для каждого параметра добавляются все непустые значения после последней заполненной даты. 0 считается отсутствием данных и не записывается.",
   "Fayllarni yuklash": "Загрузка файлов",
   "Serverdagi papkadan": "Из папки на сервере",
   "Excel fayllar (bir nechtasini tanlash mumkin):": "Excel-файлы (можно выбрать несколько):",
@@ -387,6 +387,29 @@ export const ru = {
   "Taldisoy": "Талдысай",
   "Ugam-Karjantog`": "Угам-Карджантау",
   "Zarafshon": "Зарафшан",
+
+  // ===== Xato xabarlari, sahifalash, bo'lib yuklash =====
+  "Login yoki parol noto'g'ri": "Неверный логин или пароль",
+  "Juda ko'p xato urinish. 5 daqiqadan keyin qayta urinib ko'ring.": "Слишком много неудачных попыток. Повторите через 5 минут.",
+  "Tizimga kirishda xatolik yuz berdi": "Ошибка при входе в систему",
+  "Sahifa topilmadi": "Страница не найдена",
+  "Manzil noto'g'ri yozilgan yoki sahifa o'chirilgan.": "Адрес введён неверно или страница удалена.",
+  "Bosh sahifaga qaytish": "Вернуться на главную",
+  "O'lchovlarni yuklab bo'lmadi. Keyinroq qayta urinib ko'ring.": "Не удалось загрузить измерения. Повторите попытку позже.",
+  "Zilzilalarni yuklab bo'lmadi. Keyinroq qayta urinib ko'ring.": "Не удалось загрузить землетрясения. Повторите попытку позже.",
+  "Oldingi": "Назад",
+  "Keyingi": "Далее",
+  "{page}-sahifa, jami {pages} ta": "Страница {page} из {pages}",
+  "Yuklanmoqda: {i}/{total} ({name})": "Загрузка: {i}/{total} ({name})",
+  "{count} ta qiymat bazaga yozildi.": "Записано значений: {count}.",
+  "Bazada allaqachon bor: {count} ta.": "Уже есть в базе: {count}.",
+  "Bazada boshqa qiymat bor, tegilmadi: {count} ta.": "В базе другое значение, не изменено: {count}.",
+  "0 bo'lgani uchun yozilmadi: {count} ta.": "Не записано, так как значение 0: {count}.",
+  "Yozib bo'lmadi: {count} ta.": "Не удалось записать: {count}.",
+  "Yuklanmadi, qayta yuklang: {list}.": "Не загружено, повторите: {list}.",
+  "Jami {count} ta yozuv qayta ishlandi.": "Всего обработано записей: {count}.",
+  "Tanlangan sanalarda ma'lumot topilmadi.": "За выбранные даты данных нет.",
+  "{count} ta natija topildi": "Найдено результатов: {count}",
 };
 
 // Inglizcha tarjimalar lug'ati. Kalitlar `ru` bilan bir xil (asl o'zbekcha
@@ -525,8 +548,8 @@ export const en = {
     "The file name must start with 'Gidrogeoseysmologiya' and be .xlsx:",
   "Papka yo'lini kiriting!": "Enter the folder path!",
   "5) SPM fayldan geoseysmoga yuklash": "5) Upload from an SPM file to geoseysmo",
-  "Gidrogeoseysmologiya-*.xlsx fayllardagi o'lchovlar geoseysmo bazasiga (3-bo'lim bilan bir xil server) yoziladi. Har parametr uchun oxirgi to'ldirilgan sanadan keyingi, bo'sh bo'lmagan qiymatlar qo'shiladi — 0 ham amaldagi o'lchov sifatida saqlanadi.":
-    "Measurements from Gidrogeoseysmologiya-*.xlsx files are written to the geoseysmo database (the same server as in section 3). For each parameter, non-empty values after the last filled date are added — 0 is also saved as a real measurement.",
+  "Gidrogeoseysmologiya-*.xlsx fayllardagi o'lchovlar geoseysmo bazasiga (3-bo'lim bilan bir xil server) yoziladi. Har parametr uchun oxirgi to'ldirilgan sanadan keyingi, bo'sh bo'lmagan qiymatlar qo'shiladi. 0 \"ma'lumot yo'q\" deb olinadi va yozilmaydi.":
+    "Measurements from Gidrogeoseysmologiya-*.xlsx files are written to the geoseysmo database (the same server as in section 3). For each parameter, non-empty values after the last filled date are added. 0 is treated as no data and is not written.",
   "Fayllarni yuklash": "Uploading files",
   "Serverdagi papkadan": "From a folder on the server",
   "Excel fayllar (bir nechtasini tanlash mumkin):": "Excel files (you can select several):",
@@ -768,4 +791,27 @@ export const en = {
   "Taldisoy": "Taldysay",
   "Ugam-Karjantog`": "Ugam-Karzhantau",
   "Zarafshon": "Zarafshan",
+
+  // ===== Xato xabarlari, sahifalash, bo'lib yuklash =====
+  "Login yoki parol noto'g'ri": "Wrong username or password",
+  "Juda ko'p xato urinish. 5 daqiqadan keyin qayta urinib ko'ring.": "Too many failed attempts. Try again in 5 minutes.",
+  "Tizimga kirishda xatolik yuz berdi": "Could not sign in",
+  "Sahifa topilmadi": "Page not found",
+  "Manzil noto'g'ri yozilgan yoki sahifa o'chirilgan.": "The address is wrong or the page was removed.",
+  "Bosh sahifaga qaytish": "Back to home",
+  "O'lchovlarni yuklab bo'lmadi. Keyinroq qayta urinib ko'ring.": "Could not load measurements. Try again later.",
+  "Zilzilalarni yuklab bo'lmadi. Keyinroq qayta urinib ko'ring.": "Could not load earthquakes. Try again later.",
+  "Oldingi": "Previous",
+  "Keyingi": "Next",
+  "{page}-sahifa, jami {pages} ta": "Page {page} of {pages}",
+  "Yuklanmoqda: {i}/{total} ({name})": "Loading: {i}/{total} ({name})",
+  "{count} ta qiymat bazaga yozildi.": "Values written: {count}.",
+  "Bazada allaqachon bor: {count} ta.": "Already in the database: {count}.",
+  "Bazada boshqa qiymat bor, tegilmadi: {count} ta.": "Different value in the database, left unchanged: {count}.",
+  "0 bo'lgani uchun yozilmadi: {count} ta.": "Not written because the value is 0: {count}.",
+  "Yozib bo'lmadi: {count} ta.": "Could not write: {count}.",
+  "Yuklanmadi, qayta yuklang: {list}.": "Not loaded, try again: {list}.",
+  "Jami {count} ta yozuv qayta ishlandi.": "Records processed: {count}.",
+  "Tanlangan sanalarda ma'lumot topilmadi.": "No data for the selected dates.",
+  "{count} ta natija topildi": "Results found: {count}",
 };

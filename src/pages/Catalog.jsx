@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "../api/client";
 import { useLanguage } from "../i18n/LanguageContext";
 
@@ -13,8 +13,8 @@ const BASE = "/catalog-list";
 // yuborilardi — backend ularni tanimay har doim filtrsiz "so'nggi 20 ta"
 // qaytarardi (so'rov 200 bilan qaytardi, lekin jadval o'zgarmasdi).
 async function fetchCatalog({ queryKey }) {
-  const [_key, searchParams] = queryKey;
-  const params = {};
+  const [, searchParams, page] = queryKey;
+  const params = { page };
   if (searchParams?.start) params.start_date = searchParams.start;
   if (searchParams?.end) params.end_date = searchParams.end;
   const { data } = await apiClient.get(`${BASE}/`, { params });
@@ -37,20 +37,27 @@ export default function Catalog() {
   // Haqiqiy qidiruvga yuboriladigan sanalar (Tugma bosilganda o'zgaradi)
   const [activeSearch, setActiveSearch] = useState({ start: "", end: "" });
 
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["catalog", activeSearch],
+  const [page, setPage] = useState(1);
+
+  const { data, isLoading, isError, error, isPlaceholderData } = useQuery({
+    queryKey: ["catalog", activeSearch, page],
     queryFn: fetchCatalog,
+    // Sahifa almashganda jadval yo'qolib-paydo bo'lmasin
+    placeholderData: keepPreviousData,
   });
 
   function handleSearch(e) {
     e.preventDefault();
+    setPage(1);
     setActiveSearch(searchDates);
   }
 
   function handleClearSearch() {
     setSearchDates({ start: "", end: "" });
+    setPage(1);
     setActiveSearch({ start: "", end: "" });
   }
+
   async function handleFetchFromApi() {
     setBusy("api");
     setFeedback(null);
@@ -179,7 +186,7 @@ return (
           </div>
 
           {isLoading && <p className="text-sm text-muted p-4">{t("Yuklanmoqda...")}</p>}
-          {isError && <p className="text-sm text-danger p-4">{t("Ma'lumotni yuklab bo'lmadi")}</p>}
+          {isError && <p className="text-sm text-danger p-4">{error?.response?.data?.message || t("Ma'lumotni yuklab bo'lmadi")}</p>}
 
           {data?.records?.length === 0 && !isLoading && (
              <p className="text-sm text-muted p-4">{t("Berilgan sanalar oralig'ida zilzilalar topilmadi.")}</p>
@@ -211,6 +218,22 @@ return (
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+
+          {data?.pages > 1 && (
+            <div className="px-4 py-3 border-t border-border flex items-center justify-between text-sm">
+              <button type="button" className="btn-secondary disabled:opacity-50" disabled={page <= 1 || isPlaceholderData}
+                onClick={() => setPage(page - 1)}>
+                {t("Oldingi")}
+              </button>
+              <span className="text-muted">
+                {t("{page}-sahifa, jami {pages} ta", { page: data.page, pages: data.pages })}
+              </span>
+              <button type="button" className="btn-secondary disabled:opacity-50" disabled={page >= data.pages || isPlaceholderData}
+                onClick={() => setPage(page + 1)}>
+                {t("Keyingi")}
+              </button>
             </div>
           )}
         </div>

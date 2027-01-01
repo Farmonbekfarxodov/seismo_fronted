@@ -3,6 +3,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "../api/client";
 import { useLanguage } from "../i18n/LanguageContext";
 import { formatParam } from "../utils/chemFormat";
+import { runParts, splitDates } from "../utils/uploadParts";
+
+// Magnitka bitta so'rovda ko'pi bilan shuncha kun yuklanadi (backend 7 kundan oladi)
+const MAGNITKA_PART_DAYS = 28;
 
 /*
  * Eski /upload/ sahifasining aynan nusxasi — 4 ta bo'lim:
@@ -123,13 +127,46 @@ function ApiSection({ stations }) {
     }
     setLoading(true);
     setResult({ success: true, message: t("Yuklanmoqda...") });
-    try {
+    const send = async (stationCode, wellCode) => {
       const { data } = await apiClient.post("/upload/api/", {
-        station, well,
+        station: stationCode, well: wellCode,
         start_date: toDDMMYYYY(dates.start),
         end_date: toDDMMYYYY(dates.end),
       });
-      setResult(data);
+      return data;
+    };
+    try {
+      if (station !== "all") {
+        setResult(await send(station, well));
+        return;
+      }
+      // "Hammasi": stansiyalar bittadan yuklanadi, so'rov 120 soniyadan oshmasin
+      const name = (code) => stations[code]?.name || code;
+      const { done, failed } = await runParts(
+        Object.keys(stations),
+        (code) => send(code, "all_wells"),
+        (i, total, code) => setResult({
+          success: true,
+          message: t("Yuklanmoqda: {i}/{total} ({name})", { i, total, name: name(code) }),
+        }),
+      );
+      const sum = (key) => done.reduce((s, d) => s + (d.data.stats?.[key] || 0), 0);
+      const notLoaded = [
+        ...done.flatMap((d) => d.data.failed || []),
+        ...failed.map((f) => name(f.part)),
+      ];
+      const counts = [
+        [t("{count} ta qiymat bazaga yozildi.", { count: sum("written") }), true],
+        [t("Bazada allaqachon bor: {count} ta.", { count: sum("existing") }), sum("existing")],
+        [t("Bazada boshqa qiymat bor, tegilmadi: {count} ta.", { count: sum("conflict") }), sum("conflict")],
+        [t("0 bo'lgani uchun yozilmadi: {count} ta.", { count: sum("zeros") }), sum("zeros")],
+        [t("Yozib bo'lmadi: {count} ta.", { count: sum("invalid") }), sum("invalid")],
+        [t("Yuklanmadi, qayta yuklang: {list}.", { list: notLoaded.join(", ") }), notLoaded.length],
+      ];
+      setResult({
+        success: notLoaded.length === 0,
+        message: counts.filter(([, show]) => show).map(([text]) => text).join(" "),
+      });
     } catch (err) {
       setResult({ success: false, message: err.response?.data?.message || t("Xatolik yuz berdi") });
     } finally {
@@ -152,7 +189,7 @@ function ApiSection({ stations }) {
         <input type="date" required min="1960-01-01" max="2100-12-31" className="input-field"
           value={dates.end} onChange={(e) => setDates({ ...dates, end: e.target.value })} />
       </div>
-      <button type="submit" disabled={loading}
+      <button type="submit" disabled={loading || !stations}
         className="w-full rounded-md bg-green-600 hover:bg-green-700 text-white font-medium py-2 transition-colors disabled:opacity-50">
         {t("API dan Yuklash")}
       </button>
@@ -286,13 +323,46 @@ function MagnitkaSection({ stations }) {
     }
     setLoading(true);
     setResult({ success: true, message: t("Magnitka ma'lumotlari yuklanmoqda...") });
+    const send = async ({ start, end }) => {
+      try {
+        const { data } = await apiClient.post("/upload/magnitka/", {
+          date_start: start,
+          date_end: end,
+          station_code: stationCode || null,
+        });
+        return data;
+      } catch (err) {
+        // Bu oraliqda o'lchov yo'q — xato emas
+        if (err.response?.data?.empty) return { success: true, processed: 0 };
+        throw err;
+      }
+    };
     try {
-      const { data } = await apiClient.post("/upload/magnitka/", {
-        date_start: dates.start,
-        date_end: dates.end,
-        station_code: stationCode || null,
-      });
-      setResult(data);
+      const { done, failed } = await runParts(
+        splitDates(dates.start, dates.end, MAGNITKA_PART_DAYS),
+        send,
+        (i, total, part) => setResult({
+          success: true,
+          message: t("Yuklanmoqda: {i}/{total} ({name})", { i, total, name: `${part.start} – ${part.end}` }),
+        }),
+      );
+      const processed = done.reduce((s, d) => s + (d.data.processed || 0), 0);
+      const notLoaded = [
+        ...done.flatMap((d) => d.data.failed_ranges || []),
+        ...failed.map(({ part }) => [part.start, part.end]),
+      ].map(([a, b]) => `${a} – ${b}`);
+      const reason = failed.find((f) => f.error?.response?.data?.message)?.error.response.data.message;
+      const messages = [];
+      if (processed || !notLoaded.length) {
+        messages.push(processed
+          ? t("Jami {count} ta yozuv qayta ishlandi.", { count: processed })
+          : t("Tanlangan sanalarda ma'lumot topilmadi."));
+      }
+      if (notLoaded.length) {
+        messages.push(t("Yuklanmadi, qayta yuklang: {list}.", { list: notLoaded.join(", ") }));
+        if (reason) messages.push(reason);
+      }
+      setResult({ success: processed > 0 && !notLoaded.length, message: messages.join(" ") });
     } catch (err) {
       setResult({ success: false, message: err.response?.data?.message || t("Xatolik yuz berdi") });
     } finally {
@@ -401,7 +471,7 @@ function SpmSection() {
     <form onSubmit={submit} className="card space-y-3 border-purple-300 lg:col-span-2">
       <h2 className="text-lg">{t("5) SPM fayldan geoseysmoga yuklash")}</h2>
       <p className="text-sm text-muted">
-        {t("Gidrogeoseysmologiya-*.xlsx fayllardagi o'lchovlar geoseysmo bazasiga (3-bo'lim bilan bir xil server) yoziladi. Har parametr uchun oxirgi to'ldirilgan sanadan keyingi, bo'sh bo'lmagan qiymatlar qo'shiladi — 0 ham amaldagi o'lchov sifatida saqlanadi.")}
+        {t("Gidrogeoseysmologiya-*.xlsx fayllardagi o'lchovlar geoseysmo bazasiga (3-bo'lim bilan bir xil server) yoziladi. Har parametr uchun oxirgi to'ldirilgan sanadan keyingi, bo'sh bo'lmagan qiymatlar qo'shiladi. 0 \"ma'lumot yo'q\" deb olinadi va yozilmaydi.")}
       </p>
 
       <div className="flex gap-2">
